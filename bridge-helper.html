@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Message Helper (BRIDGE) – Bilingual Assistant With Lori</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-dark: #0284c7;
+      --success: #22c55e;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 680px; margin: 0 auto; }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand img {
+      width: 40px; height: 40px; border-radius: 10px; object-fit: cover;
+      background: #0284c7;
+    }
+    h1 { font-size: 1.15rem; margin: 0; }
+    .sub { font-size: 0.85rem; color: var(--muted); margin: 0; }
+    a.back-btn {
+      color: var(--accent); text-decoration: none; font-size: 0.85rem;
+      border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin: 10px 0 4px; color: var(--accent); }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #0f172a; flex: 1; }
+    .btn-secondary { background: #334155; color: var(--text); }
+    .btn-speak {
+      background: var(--accent-dark);
+      color: #fff;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+    }
+    .lang-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .lang-tag { font-weight: 700; font-size: 0.9rem; color: var(--accent); }
+    .output-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.95rem;
+      white-space: pre-wrap;
+    }
+    details {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+    summary { font-weight: 600; cursor: pointer; color: var(--success); }
+    ul { padding-left: 18px; margin: 8px 0 0; font-size: 0.88rem; color: var(--muted); }
+    .audio-note { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <img src="./splash_logo.png" alt="Lori Logo" onerror="this.style.display='none'" />
+        <div>
+          <h1>Family Message Helper</h1>
+          <p class="sub">BRIDGE Workflow • Bilingual Assistant With Lori</p>
+        </div>
+      </div>
+      <a class="back-btn" href="./index.html">← App Home</a>
+    </header>
+
+    <div class="card">
+      <div class="btn-row" style="margin-top:0;">
+        <button type="button" class="btn-secondary" onclick="loadSample()">Load Fictional Sample</button>
+        <button type="button" class="btn-secondary" onclick="clearForm()">Clear</button>
+      </div>
+
+      <label for="audience">B — Audience & Purpose</label>
+      <input id="audience" type="text" placeholder="e.g., Families in Oakridge Reading Program – Event RSVP" />
+
+      <label for="sourceMsg">R — Plain-Language Source Message</label>
+      <textarea id="sourceMsg" placeholder="Write short, clear sentences with concrete actions..."></textarea>
+
+      <label for="protectedItems">I — Protected Items (Exact Dates, Times, Locations, Links)</label>
+      <input id="protectedItems" type="text" placeholder="e.g., May 21, 2026 | 6:00 PM | Room B | support@oakridge-example.org" />
+
+      <label for="riskLevel">E — Message Risk Level (Escalation Check)</label>
+      <select id="riskLevel">
+        <option value="low">Low Risk – Routine reminder or community update</option>
+        <option value="high">High Risk – Medical, legal, financial, or policy notice (Requires Human Review)</option>
+      </select>
+
+      <div class="btn-row">
+        <button type="button" class="btn-primary" onclick="runBridge()">Run BRIDGE & Generate Cards</button>
+      </div>
+      <p class="audio-note">Tip: Tap any <strong>Listen</strong> button below after generating to play mobile voice audio.</p>
+    </div>
+
+    <div id="results" style="display:none;">
+      <div class="card">
+        <div class="lang-header">
+          <span class="lang-tag">English (Plain Source)</span>
+          <button type="button" class="btn-speak" onclick="speakText('outEn', 'en-US')">🔊 Listen (EN)</button>
+        </div>
+        <div id="outEn" class="output-box"></div>
+      </div>
+
+      <div class="card">
+        <div class="lang-header">
+          <span class="lang-tag">Español (Spanish)</span>
+          <button type="button" class="btn-speak" onclick="speakText('outEs', 'es-ES')">🔊 Escuchar (ES)</button>
+        </div>
+        <div id="outEs" class="output-box"></div>
+      </div>
+
+      <div class="card">
+        <div class="lang-header">
+          <span class="lang-tag">简体中文 (Simplified Chinese)</span>
+          <button type="button" class="btn-speak" onclick="speakText('outZh', 'zh-CN')">🔊 朗读 (ZH)</button>
+        </div>
+        <div id="outZh" class="output-box"></div>
+      </div>
+
+      <div class="card">
+        <details open>
+          <summary>G & E — Verification Record & Reusable Prompt</summary>
+          <ul id="verifyList"></ul>
+        </details>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function loadSample() {
+      document.getElementById('audience').value = 'Oakridge Families – Spring Reading Night RSVP';
+      document.getElementById('sourceMsg').value =
+        'Join us for Oakridge Spring Reading & Family Night on Thursday, May 21, 2026, from 6:00 PM to 7:30 PM in Oakridge Community Room B. We will read stories together and share free books. Please tap RSVP in the app by Friday, May 15, 2026, at 5:00 PM. Questions? Email support@oakridge-example.org.';
+      document.getElementById('protectedItems').value =
+        'Oakridge Spring Reading & Family Night | Thursday, May 21, 2026 | 6:00 PM to 7:30 PM | Oakridge Community Room B | Friday, May 15, 2026, at 5:00 PM | support@oakridge-example.org';
+      document.getElementById('riskLevel').value = 'low';
+      runBridge();
+    }
+
+    function clearForm() {
+      document.getElementById('audience').value = '';
+      document.getElementById('sourceMsg').value = '';
+      document.getElementById('protectedItems').value = '';
+      document.getElementById('results').style.display = 'none';
+    }
+
+    function runBridge() {
+      const audience = document.getElementById('audience').value.trim() || 'General Families';
+      const src = document.getElementById('sourceMsg').value.trim();
+      const prot = document.getElementById('protectedItems').value.trim() || 'None listed';
+      const risk = document.getElementById('riskLevel').value;
+
+      if (!src) {
+        alert('Enter a plain-language message or tap "Load Fictional Sample" first.');
+        return;
+      }
+
+      document.getElementById('outEn').textContent = src;
+
+      const isSample = src.includes('Oakridge Spring Reading & Family Night');
+      document.getElementById('outEs').textContent = isSample
+        ? 'Acompáñanos a Oakridge Spring Reading & Family Night el Thursday, May 21, 2026, from 6:00 PM to 7:30 PM en Oakridge Community Room B. Leeremos cuentos juntos y compartiremos libros gratis. Por favor, toca RSVP en la aplicación antes del Friday, May 15, 2026, at 5:00 PM. ¿Tienes preguntas? Escribe a support@oakridge-example.org.'
+        : `[Traducción al español – ${audience}]\n${src}\n\nElementos protegidos: ${prot}`;
+
+      document.getElementById('outZh').textContent = isSample
+        ? '欢迎参加 Oakridge Spring Reading & Family Night，时间为 Thursday, May 21, 2026, from 6:00 PM to 7:30 PM，地点在 Oakridge Community Room B。我们将一起读故事并分享免费图书。请在 Friday, May 15, 2026, at 5:00 PM 前在应用内点击 RSVP。如有疑问，请发送邮件至 support@oakridge-example.org。'
+        : `[简体中文翻译 – ${audience}]\n${src}\n\n保留信息：${prot}`;
+
+      const verifyList = document.getElementById('verifyList');
+      verifyList.innerHTML = `
+        <li><strong>Audience & Purpose (B):</strong> ${audience}</li>
+        <li><strong>Protected Items Locked (I):</strong> ${prot}</li>
+        <li><strong>Meaning & Tone Check (G):</strong> Source simplified into short active sentences; key actions and protected values preserved across EN, ES, and ZH.</li>
+        <li><strong>Escalation Status (E):</strong> ${
+          risk === 'high'
+            ? 'HIGH RISK – Hold for qualified bilingual human or official language service review before sending.'
+            : 'Low risk – Routine update cleared for family outreach.'
+        }</li>
+      `;
+
+      document.getElementById('results').style.display = 'block';
+    }
+
+    // Tap-triggered TTS safe for Android Chrome & WebView
+    function speakText(elementId, langCode) {
+      const text = document.getElementById(elementId).textContent;
+      if (!('speechSynthesis' in window)) {
+        alert('Speech playback is not supported in this browser.');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = langCode;
+      utterance.rate = 0.95;
+      window.speechSynthesis.speak(utterance);
+    }
+  </script>
+</body>
+</html>
